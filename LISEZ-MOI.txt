@@ -1,28 +1,7 @@
-# Mon voyage en voiture
+MON VOYAGE MAGIQUE - V3
+1. Crée un dépôt GitHub public : mon-voyage-en-voiture.
+2. Décompresse cette archive et téléverse index.html, manifest.webmanifest, sw.js et le dossier icons à la racine.
+3. Settings > Pages > Deploy from a branch > main > /(root) > Save.
+4. Ouvre l'URL GitHub Pages dans Chrome Android, puis menu ⋮ > Installer l'application.
 
-Application web progressive (PWA) pensée pour un téléphone Android en mode paysage.
-
-## Publication sur GitHub Pages
-1. Crée un nouveau dépôt public nommé `mon-voyage-en-voiture`.
-2. Décompresse cette archive sur ton ordinateur.
-3. Envoie `index.html`, `manifest.webmanifest`, `sw.js` et le dossier `icons` à la racine du dépôt.
-4. Dans GitHub : Settings → Pages → Deploy from a branch → `main` → `/ (root)` → Save.
-5. Après quelques instants, l'application sera accessible à :
-   https://guillaumedeschodt-code.github.io/mon-voyage-en-voiture/
-
-## Installation sur Android
-1. Ouvre l'adresse dans Chrome.
-2. Menu ⋮ → Installer l'application (ou Ajouter à l'écran d'accueil).
-3. Recommence sur le téléphone de l'autre parent.
-
-## Utilisation
-- Réglages : nom du voyage, départ, arrivée, durée et étapes surprises.
-- Démarrer / pause / reprise / recommencer.
-- La carte entière reste visible ; la voiture avance automatiquement.
-- Les données sont sauvegardées localement dans IndexedDB sur chaque téléphone (pas de compte ni de serveur).
-- Le temps écoulé est calculé avec l'horloge réelle : il continue correctement même si Android suspend temporairement l'application. En pause, le compteur s'arrête.
-
-## À savoir
-- Les données ne sont pas synchronisées entre les deux téléphones.
-- Le premier chargement doit se faire avec Internet ; ensuite le cache permet l'utilisation hors ligne.
-- Le dépôt GitHub Pages public rend les fichiers de l'application accessibles publiquement. Ne place aucune donnée personnelle dans le dépôt.
+Version portrait. L'enfant voit une carte imagée, une route en serpentin, une voiture et des étapes représentées par des icônes magiques. Pas de compteurs, de temps restant ni de textes de progression à l'écran. Les réglages parent restent accessibles avec ⚙️. Progression calculée sur l'heure réelle, pause/reprise et sauvegarde locale IndexedDB. Chaque téléphone conserve ses propres données.
