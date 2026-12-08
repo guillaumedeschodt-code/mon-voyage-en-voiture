@@ -59,9 +59,9 @@ header{height:54px;display:flex;align-items:center;justify-content:space-between
  <path d="M0 645Q85 605 155 645T300 645T430 630V760H0Z" fill="#43bde7"/><path d="M0 668Q90 640 160 670T300 668T430 654" fill="none" stroke="#baf4ff" stroke-width="8"/>
  <path d="M260 651q45-65 90 0" fill="none" stroke="#b88a57" stroke-width="17"/><path d="M260 651q45-65 90 0" fill="none" stroke="#f3d19a" stroke-width="7"/>
  <!-- winding road, deliberately long, full vertical zig-zag -->
- <path id="roadPath" d="M215 730 C215 690 70 700 70 640 C70 585 350 610 350 540 C350 475 75 500 75 425 C75 355 350 390 350 315 C350 250 85 275 85 205 C85 145 220 145 220 112" fill="none" stroke="#fff" stroke-width="65" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M215 730 C215 690 70 700 70 640 C70 585 350 610 350 540 C350 475 75 500 75 425 C75 355 350 390 350 315 C350 250 85 275 85 205 C85 145 220 145 220 112" fill="none" stroke="url(#road)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M215 730 C215 690 70 700 70 640 C70 585 350 610 350 540 C350 475 75 500 75 425 C75 355 350 390 350 315 C350 250 85 275 85 205 C85 145 220 145 220 112" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="17 15" stroke-linecap="round"/>
+ <path id="roadOutline" d="" fill="none" stroke="#fff8e8" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+ <path id="roadPath" d="" fill="none" stroke="url(#road)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+ <path id="roadCenter" d="" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="13 14" stroke-linecap="round"/>
  <g id="milestones"></g>
  <g><circle cx="215" cy="727" r="25" fill="#fff" stroke="#56bd63" stroke-width="7"/><text x="215" y="737" text-anchor="middle" font-size="29">🏡</text></g>
  <g><circle cx="220" cy="112" r="26" fill="#fff" stroke="#e95b54" stroke-width="7"/><text x="220" y="122" text-anchor="middle" font-size="29">🏰</text></g>
@@ -86,14 +86,34 @@ header{height:54px;display:flex;align-items:center;justify-content:space-between
 const $=id=>document.getElementById(id),DB="magic-roadtrip-v3";
 const defaults={trip:"La grande aventure ✨",start:"La maison",end:"Chez Mamie",duration:7,events:[{name:"Un cadeau magique",at:1,emoji:"🎁"},{name:"Un deuxième cadeau",at:2,emoji:"🧸"},{name:"La pause goûter",at:3,emoji:"🍪"},{name:"La grande surprise",at:5,emoji:"✨"}]};
 let cfg={...defaults},startedAt=null,elapsedBefore=0,paused=true,fired=[];
-const road=[{x:50,y:96},{x:16,y:84},{x:81,y:71},{x:17,y:56},{x:81,y:41},{x:20,y:27},{x:51,y:15}];
+let routeLength=0;
+function buildRoad(){
+ const count=Math.max(3,Math.min(11,cfg.events.length+2));
+ const start={x:215,y:730},end={x:220,y:112};
+ const left=76,right=354,step=(start.y-end.y)/count;
+ let d=`M ${start.x} ${start.y}`,x=start.x,y=start.y;
+ for(let i=0;i<count;i++){
+   const targetX=(i%2===0)?left:right;
+   const nextY=start.y-step*(i+1);
+   const bend=Math.max(38,Math.min(82,step*.42));
+   d+=` C ${x} ${y-bend*.15}, ${targetX} ${nextY+bend*.15}, ${targetX} ${nextY}`;
+   x=targetX;y=nextY;
+ }
+ d+=` C ${x} ${y-22}, 220 134, ${end.x} ${end.y}`;
+ ["roadOutline","roadPath","roadCenter"].forEach(id=>$(id).setAttribute("d",d));
+ const width=Math.max(36,48-cfg.events.length*1.1);
+ $("roadPath").setAttribute("stroke-width",width);
+ $("roadOutline").setAttribute("stroke-width",width+10);
+ routeLength=$("roadPath").getTotalLength();
+}
+function point(progress){const p=$("roadPath").getPointAtLength(Math.max(0,Math.min(1,progress))*routeLength);return{x:p.x,y:p.y};}
 function dbOpen(){return new Promise(resolve=>{let r=indexedDB.open("MagicRoadtrip",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>resolve(r.result);r.onerror=()=>resolve(null)})}
 async function load(){try{let db=await dbOpen();if(!db)return;let x=await new Promise(res=>{let r=db.transaction("s").objectStore("s").get("state");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)});if(x){cfg={...defaults,...x.cfg};startedAt=x.startedAt??null;elapsedBefore=x.elapsedBefore||0;paused=x.paused??true;fired=x.fired||[]}}catch(e){}}
 async function save(){try{let db=await dbOpen();if(db)db.transaction("s","readwrite").objectStore("s").put({cfg,startedAt,elapsedBefore,paused,fired},"state")}catch(e){}}
 function elapsed(){return paused?elapsedBefore:elapsedBefore+(Date.now()-startedAt)/1000}
 function point(p){let n=p*(road.length-1),i=Math.min(road.length-2,Math.floor(n)),t=n-i;return{x:road[i].x+(road[i+1].x-road[i].x)*t,y:road[i].y+(road[i+1].y-road[i].y)*t}}
-function drawMilestones(){let g=$("milestones");g.innerHTML="";let ns="http://www.w3.org/2000/svg";cfg.events.forEach((e,i)=>{let p=point(Math.max(.04,Math.min(.96,e.at/cfg.duration))),x=p.x*4.3,y=p.y*7.6;let gr=document.createElementNS(ns,"g");gr.setAttribute("transform",`translate(${x} ${y})`);let halo=document.createElementNS(ns,"circle");halo.setAttribute("r","30");halo.setAttribute("fill","#fff7b2");halo.setAttribute("opacity",".78");halo.setAttribute("filter","url(#glow)");gr.appendChild(halo);let circ=document.createElementNS(ns,"circle");circ.setAttribute("r","24");circ.setAttribute("fill","#fff");circ.setAttribute("stroke","#ffc84e");circ.setAttribute("stroke-width","5");gr.appendChild(circ);let tx=document.createElementNS(ns,"text");tx.setAttribute("text-anchor","middle");tx.setAttribute("y","10");tx.setAttribute("font-size","29");tx.textContent=e.emoji||"✨";gr.appendChild(tx);g.appendChild(gr)})}
-function render(){let sec=Math.min(elapsed(),cfg.duration*3600),p=sec/(cfg.duration*3600),pt=point(p);$("car").style.left=pt.x+"%";$("car").style.top=pt.y+"%";$("tripTitle").textContent=cfg.trip||"Notre aventure ✨";$("pauseBtn").textContent=paused?"▶️":"⏸";$("startBtn").textContent=startedAt===null&&elapsedBefore===0?"▶️ C'est parti !":paused?"▶️ Reprendre":"⏸ Pause";if(p>=1&&!paused){paused=true;startedAt=null;elapsedBefore=cfg.duration*3600;save()}}
+function drawMilestones(){buildRoad();let g=$("milestones");g.innerHTML="";let ns="http://www.w3.org/2000/svg";cfg.events.forEach((e,i)=>{let p=point(Math.max(.04,Math.min(.96,e.at/cfg.duration))),x=p.x,y=p.y;let gr=document.createElementNS(ns,"g");gr.setAttribute("transform",`translate(${x} ${y})`);let halo=document.createElementNS(ns,"circle");halo.setAttribute("r","30");halo.setAttribute("fill","#fff7b2");halo.setAttribute("opacity",".78");halo.setAttribute("filter","url(#glow)");gr.appendChild(halo);let circ=document.createElementNS(ns,"circle");circ.setAttribute("r","24");circ.setAttribute("fill","#fff");circ.setAttribute("stroke","#ffc84e");circ.setAttribute("stroke-width","5");gr.appendChild(circ);let tx=document.createElementNS(ns,"text");tx.setAttribute("text-anchor","middle");tx.setAttribute("y","10");tx.setAttribute("font-size","29");tx.textContent=e.emoji||"✨";gr.appendChild(tx);g.appendChild(gr)})}
+function render(){let sec=Math.min(elapsed(),cfg.duration*3600),p=sec/(cfg.duration*3600),pt=point(p);$("car").style.left=(pt.x/430*100)+"%";$("car").style.top=(pt.y/760*100)+"%";$("tripTitle").textContent=cfg.trip||"Notre aventure ✨";$("pauseBtn").textContent=paused?"▶️":"⏸";$("startBtn").textContent=startedAt===null&&elapsedBefore===0?"▶️ C'est parti !":paused?"▶️ Reprendre":"⏸ Pause";if(p>=1&&!paused){paused=true;startedAt=null;elapsedBefore=cfg.duration*3600;save()}}
 function showEvent(e){$("noticeEmoji").textContent=e.emoji||"✨";$("eventNotice").style.display="flex"}
 function tick(){if(!paused){let s=elapsed();cfg.events.forEach((e,i)=>{if(s>=e.at*3600&&!fired.includes(i)){fired.push(i);showEvent(e)}});render();save()}}
 function toggle(){if(paused){startedAt=Date.now();paused=false}else{elapsedBefore=elapsed();startedAt=null;paused=true}save();render()}

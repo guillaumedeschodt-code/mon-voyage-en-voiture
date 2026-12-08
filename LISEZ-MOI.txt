@@ -1,7 +1,4 @@
-MON VOYAGE MAGIQUE - V3
-1. Crée un dépôt GitHub public : mon-voyage-en-voiture.
-2. Décompresse cette archive et téléverse index.html, manifest.webmanifest, sw.js et le dossier icons à la racine.
-3. Settings > Pages > Deploy from a branch > main > /(root) > Save.
-4. Ouvre l'URL GitHub Pages dans Chrome Android, puis menu ⋮ > Installer l'application.
+MON VOYAGE MAGIQUE - V3.1
+La route se redessine automatiquement selon le nombre d'étapes configurées : plus il y a de surprises, plus le parcours comporte de virages pour les accueillir. Avec peu d'étapes, les virages sont plus espacés. La route s'affine légèrement quand les étapes sont nombreuses afin de garder une carte lisible.
 
-Version portrait. L'enfant voit une carte imagée, une route en serpentin, une voiture et des étapes représentées par des icônes magiques. Pas de compteurs, de temps restant ni de textes de progression à l'écran. Les réglages parent restent accessibles avec ⚙️. Progression calculée sur l'heure réelle, pause/reprise et sauvegarde locale IndexedDB. Chaque téléphone conserve ses propres données.
+Publication GitHub Pages : téléverser index.html, manifest.webmanifest, sw.js et le dossier icons à la racine du dépôt. Puis Settings > Pages > Deploy from a branch > main > /(root).
