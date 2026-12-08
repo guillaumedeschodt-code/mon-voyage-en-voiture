@@ -1,0 +1,25 @@
+{
+  "name": "Mon voyage en voiture",
+  "short_name": "Mon voyage",
+  "description": "Un compagnon illustré pour les longs trajets en voiture.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#8bd8fa",
+  "theme_color": "#72c9ef",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

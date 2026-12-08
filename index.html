@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#72c9ef">
+<meta name="description" content="Un petit compagnon illustré pour rendre les longs trajets en voiture plus amusants.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Mon voyage en voiture</title>
+<style>
+:root{--ink:#17345c;--cream:#fff7dc;--gold:#e5a82f;--green:#57a94e;--sky:#91dcff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#8bd8fa;overflow:hidden}
+button,input{font:inherit}button{border:0;border-radius:16px;padding:.7rem 1rem;font-weight:800;color:var(--ink);background:#fff1bd;box-shadow:0 3px 0 #d9a74c;cursor:pointer}button:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a74c}
+.app{height:100dvh;display:flex;flex-direction:column;padding:clamp(7px,1.3vw,16px);gap:clamp(6px,1vh,12px);max-width:1800px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:1000;font-size:clamp(17px,2.1vw,28px);text-shadow:0 2px #fff}
+.brand img{width:clamp(38px,5vw,58px);height:clamp(38px,5vw,58px);border-radius:14px;object-fit:cover;border:3px solid white;box-shadow:0 2px 6px #377da2}
+.top-actions{display:flex;gap:8px}.top-actions button{padding:.55rem .85rem}
+.map-wrap{position:relative;flex:1;min-height:0;border:5px solid #fff8df;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 #c18b3b,0 8px 18px #236b9140;background:linear-gradient(#8edfff 0%,#d4f4ff 46%,#a7db73 47%,#6dbb56 100%)}
+.map{width:100%;height:100%;display:block}
+.map-title{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff8df;border:3px solid #e8b44b;border-radius:999px;padding:7px 18px;font-weight:1000;font-size:clamp(13px,1.7vw,22px);white-space:nowrap;max-width:75%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 0 #c68e35}
+.pin-label{font-size:clamp(10px,1.15vw,15px);font-weight:900;fill:#17345c;paint-order:stroke;stroke:#fff8df;stroke-width:4px;stroke-linejoin:round}
+.car{position:absolute;width:clamp(42px,6.2vw,84px);height:auto;transform:translate(-50%,-68%);filter:drop-shadow(0 3px 2px #2348);z-index:3;transition:left .7s ease,top .7s ease;pointer-events:none}
+.car svg{width:100%;display:block}
+.bottom{display:grid;grid-template-columns:1fr minmax(180px,26%);gap:10px;align-items:stretch}
+.progress-card,.next-card{background:var(--cream);border:3px solid #e7b54e;border-radius:20px;padding:9px 13px;box-shadow:0 4px 0 #bf8d3c;min-width:0}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;font-size:clamp(12px,1.4vw,18px)}
+.bar{height:15px;background:#d7e2e4;border:2px solid white;border-radius:20px;overflow:hidden;margin-top:8px;box-shadow:inset 0 1px 3px #789}
+.bar-fill{height:100%;width:0;background:linear-gradient(90deg,#78d84f,#3caa45);border-radius:20px;transition:width .5s}
+.next-card{text-align:center;display:flex;flex-direction:column;justify-content:center;font-weight:900;font-size:clamp(12px,1.4vw,17px)}
+.next-card small{font-weight:700;opacity:.8}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.controls button{font-size:clamp(12px,1.3vw,16px)}
+.primary{background:#ffcf55}.green{background:#b8ee9a}.muted{background:#e8f4fb}
+.overlay{position:fixed;inset:0;background:#16314d99;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dialog{width:min(560px,100%);max-height:90dvh;overflow:auto;background:#fff9e6;border:5px solid #e9b64d;border-radius:24px;padding:20px;box-shadow:0 8px 0 #b77c2c}
+.dialog h2{margin:0 0 12px;font-size:24px}.dialog p{margin:8px 0 14px}
+.field{display:grid;gap:5px;margin:10px 0;font-weight:800}.field input{width:100%;padding:10px;border:2px solid #c8d8dd;border-radius:12px;background:white;color:var(--ink)}
+.event-row{display:grid;grid-template-columns:1fr 90px 38px;gap:6px;align-items:center;margin:7px 0}
+.event-row input{min-width:0;width:100%;padding:8px;border:2px solid #c8d8dd;border-radius:10px}
+.event-row button{padding:7px;background:#ffd4c8;box-shadow:none}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.notice{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#17345c99;z-index:20;padding:20px}
+.notice-box{background:#fff8df;border:5px solid #e8b44b;border-radius:28px;padding:25px;text-align:center;width:min(440px,100%);box-shadow:0 8px 0 #b77c2c}
+.notice-emoji{font-size:64px}.notice-box h2{font-size:clamp(25px,5vw,38px);margin:8px 0}
+.footer{font-size:10px;text-align:center;opacity:.65}
+@media (orientation:portrait){.app{padding:8px;gap:7px}.top{min-height:38px}.map-wrap{flex:1.15;min-height:45vh}.bottom{grid-template-columns:1fr}.next-card{min-height:58px}.stats{font-size:12px}.controls{gap:6px}.controls button{padding:8px 10px}.brand{font-size:16px}.footer{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><span>Mon voyage en voiture</span></div>
+  <div class="top-actions"><button id="pauseBtn" class="primary">⏸ Pause</button><button id="settingsBtn">⚙️ Réglages</button></div>
+ </header>
+ <main class="map-wrap" aria-label="Carte illustrée du voyage">
+  <div class="map-title" id="tripTitle">Notre grande aventure 🚗</div>
+  <svg class="map" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte illustrée de campagne avec une route">
+   <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7ed6ff"/><stop offset="1" stop-color="#d5f5ff"/></linearGradient>
+    <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#b8e77c"/><stop offset="1" stop-color="#66b85c"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#858d91"/><stop offset="1" stop-color="#626e75"/></linearGradient>
+   </defs>
+   <rect width="1200" height="560" fill="url(#sky)"/>
+   <g fill="#fff" opacity=".8"><ellipse cx="180" cy="82" rx="85" ry="22"/><ellipse cx="220" cy="68" rx="45" ry="28"/><ellipse cx="900" cy="75" rx="95" ry="25"/><ellipse cx="950" cy="58" rx="48" ry="30"/></g>
+   <path d="M0 245 Q170 115 340 220 T700 205 T1200 190 V560 H0Z" fill="#9bd76d"/>
+   <path d="M0 300 Q160 210 310 280 T650 265 T960 245 T1200 270 V560 H0Z" fill="url(#hill)"/>
+   <path d="M0 390 Q200 320 380 385 T760 365 T1200 380 V560 H0Z" fill="#74c45e"/>
+   <g fill="#438e4a"><path d="M80 260l-32 75h64z"/><path d="M65 225l-27 70h54z"/><rect x="76" y="325" width="9" height="30"/><path d="M1080 225l-38 86h76z"/><path d="M1080 185l-30 75h60z"/><rect x="1076" y="300" width="10" height="36"/><path d="M850 245l-30 70h60z"/><path d="M850 208l-25 62h50z"/><rect x="846" y="310" width="9" height="30"/></g>
+   <g fill="#f6d87c"><path d="M180 190l65-40 65 40v65H180z"/><path d="M170 192l75-55 75 55z" fill="#c85e43"/><rect x="207" y="210" width="24" height="45" fill="#8b583e"/><rect x="250" y="205" width="25" height="23" fill="#9edcf4"/></g>
+   <g transform="translate(890 145)"><rect x="0" y="45" width="120" height="85" rx="4" fill="#f4d28c"/><path d="M-10 50L60 0l70 50z" fill="#b84c3c"/><rect x="48" y="82" width="24" height="48" fill="#8c5a40"/><rect x="15" y="65" width="24" height="22" fill="#9edcf4"/><rect x="82" y="65" width="24" height="22" fill="#9edcf4"/></g>
+   <g fill="#fff"><circle cx="130" cy="445" r="5"/><circle cx="142" cy="450" r="4"/><circle cx="460" cy="300" r="5"/><circle cx="470" cy="310" r="4"/><circle cx="1020" cy="430" r="5"/><circle cx="1030" cy="440" r="4"/></g>
+   <path d="M-30 430 C120 350 220 470 350 415 S570 345 700 410 S920 470 1030 370 S1150 340 1230 300" fill="none" stroke="#fff" stroke-width="92" stroke-linecap="round"/>
+   <path d="M-30 430 C120 350 220 470 350 415 S570 345 700 410 S920 470 1030 370 S1150 340 1230 300" fill="none" stroke="url(#road)" stroke-width="78" stroke-linecap="round"/>
+   <path d="M-30 430 C120 350 220 470 350 415 S570 345 700 410 S920 470 1030 370 S1150 340 1230 300" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="24 22" stroke-linecap="round"/>
+   <g id="landmarks"></g>
+   <g id="routePins"></g>
+   <g transform="translate(0 0)"><circle cx="38" cy="430" r="20" fill="#fff" stroke="#46a65b" stroke-width="7"/><text x="38" y="437" text-anchor="middle" font-size="22">🏁</text></g>
+   <g transform="translate(1145 300)"><circle cx="0" cy="0" r="21" fill="#fff" stroke="#df5947" stroke-width="7"/><text x="0" y="8" text-anchor="middle" font-size="22">🏡</text></g>
+  </svg>
+  <div class="car" id="car" style="left:4%;top:77%">
+   <svg viewBox="0 0 120 78" aria-label="Petite voiture rouge"><ellipse cx="59" cy="67" rx="51" ry="8" fill="#29485b" opacity=".25"/><path d="M14 48l8-21q4-9 17-10h35q12 0 19 13l9 18q8 2 8 11v7H8v-9q0-7 6-9z" fill="#e84935" stroke="#a92b25" stroke-width="3"/><path d="M31 29q3-7 12-7h27q8 0 13 8l7 13H24z" fill="#9de4ff" stroke="#a92b25" stroke-width="3"/><path d="M56 23v20" stroke="#a92b25" stroke-width="3"/><circle cx="31" cy="63" r="12" fill="#293b4b"/><circle cx="31" cy="63" r="5" fill="#dce8ed"/><circle cx="89" cy="63" r="12" fill="#293b4b"/><circle cx="89" cy="63" r="5" fill="#dce8ed"/><rect x="8" y="47" width="9" height="8" rx="3" fill="#fff0a5"/><rect x="102" y="47" width="8" height="8" rx="3" fill="#fff0a5"/><rect x="38" y="4" width="44" height="8" rx="4" fill="#3676bb"/><rect x="44" y="0" width="31" height="7" rx="3" fill="#f2bf45"/></svg>
+  </div>
+ </main>
+ <section class="bottom">
+  <div class="progress-card">
+   <div class="stats"><span id="durationLabel">🕒 Trajet : 7 h 00</span><span id="elapsedLabel">Écoulé : 0 h 00</span><span id="remainingLabel">Reste : 7 h 00</span></div>
+   <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+  <div class="next-card"><div id="nextEmoji" style="font-size:24px">🎁</div><div id="nextTitle">Prochaine étape : à venir</div><small id="nextTime">Bon voyage !</small></div>
+ </section>
+ <nav class="controls"><button class="green" id="startBtn">▶ Démarrer</button><button class="muted" id="resetBtn">↺ Recommencer</button></nav>
+ <div class="footer">Les étapes sont enregistrées sur ce téléphone. Bonne route !</div>
+</div>
+
+<div class="overlay" id="settingsOverlay">
+ <div class="dialog">
+  <h2>⚙️ Préparer le voyage</h2>
+  <label class="field">Nom du voyage<input id="tripName" maxlength="48" placeholder="Ex. Vacances chez Mamie"></label>
+  <label class="field">Départ<input id="startName" maxlength="32" placeholder="Ex. La maison"></label>
+  <label class="field">Arrivée<input id="endName" maxlength="32" placeholder="Ex. Chez Mamie"></label>
+  <label class="field">Durée du trajet (heures)<input id="hours" type="number" min="0.1" max="30" step="0.1"></label>
+  <h3>🎁 Les petites surprises en chemin</h3>
+  <div id="events"></div>
+  <button id="addEvent" class="muted">＋ Ajouter une étape</button>
+  <div class="dialog-actions"><button id="cancelSettings" class="muted">Annuler</button><button id="saveSettings" class="primary">Enregistrer</button></div>
+ </div>
+</div>
+<div class="notice" id="eventNotice"><div class="notice-box"><div class="notice-emoji" id="noticeEmoji">🎁</div><h2 id="noticeTitle">Une surprise !</h2><p id="noticeText">C'est le moment !</p><button id="closeNotice" class="primary">Super !</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const DB_NAME="MonVoyageVoiture", DB_STORE="settings", DB_KEY="current";
+let dbPromise=null;
+function openDB(){if(!("indexedDB" in window))return Promise.resolve(null);if(!dbPromise)dbPromise=new Promise(resolve=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)});return dbPromise;}
+async function readSaved(){const db=await openDB();if(!db)return null;return new Promise(resolve=>{const req=db.transaction(DB_STORE,"readonly").objectStore(DB_STORE).get(DB_KEY);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null)});}
+async function writeSaved(value){const db=await openDB();if(!db)return;return new Promise(resolve=>{const tx=db.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(value,DB_KEY);tx.oncomplete=resolve;tx.onerror=resolve});}
+const defaults={trip:"Notre grande aventure 🚗",start:"La maison",end:"Chez Mamie",duration:7,events:[{name:"Premier cadeau",at:1,emoji:"🎁"},{name:"Deuxième cadeau",at:2,emoji:"🎁"},{name:"Pause goûter",at:3,emoji:"🍪"},{name:"Petite surprise",at:5,emoji:"🎉"}]};
+let cfg=defaults, startedAt=null, elapsedBefore=0, paused=true, fired=[];
+let tickHandle=null;
+async function load(){try{const x=await readSaved();if(x){cfg={...defaults,...x.cfg};startedAt=x.startedAt??null;elapsedBefore=x.elapsedBefore||0;paused=x.paused??true;fired=x.fired||[]}}catch(e){}}
+function save(){writeSaved({cfg,startedAt,elapsedBefore,paused,elapsedBefore, fired}).catch(()=>{});}
+function elapsed(){return paused?elapsedBefore:(elapsedBefore+(Date.now()-startedAt)/1000)}
+function fmt(sec){sec=Math.max(0,Math.floor(sec));let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return `${h} h ${String(m).padStart(2,"0")}`}
+const pathPoints=[{x:4,y:77},{x:14,y:70},{x:24,y:78},{x:35,y:74},{x:47,y:66},{x:58,y:73},{x:69,y:79},{x:80,y:71},{x:90,y:65},{x:96,y:56}];
+function pointAt(p){let n=p*(pathPoints.length-1),i=Math.min(pathPoints.length-2,Math.floor(n)),t=n-i;return{x:pathPoints[i].x+(pathPoints[i+1].x-pathPoints[i].x)*t,y:pathPoints[i].y+(pathPoints[i+1].y-pathPoints[i].y)*t}}
+function renderPins(){
+ const g=$("routePins");g.innerHTML="";
+ cfg.events.forEach((ev,i)=>{const p=pointAt(Math.max(.04,Math.min(.96,ev.at/cfg.duration)));const ns="http://www.w3.org/2000/svg";
+ let group=document.createElementNS(ns,"g");group.setAttribute("transform",`translate(${p.x*12},${p.y*5.6-12})`);
+ let c=document.createElementNS(ns,"circle");c.setAttribute("r","19");c.setAttribute("fill","#fff7dc");c.setAttribute("stroke","#e5a82f");c.setAttribute("stroke-width","4");group.appendChild(c);
+ let t=document.createElementNS(ns,"text");t.setAttribute("text-anchor","middle");t.setAttribute("y","7");t.setAttribute("font-size","23");t.textContent=ev.emoji||"⭐";group.appendChild(t);g.appendChild(group);
+ });
+}
+function render(){
+ $("tripTitle").textContent=cfg.trip||"Notre voyage 🚗";
+ const sec=Math.min(elapsed(),cfg.duration*3600),pct=Math.min(1,sec/(cfg.duration*3600));
+ $("durationLabel").textContent=`🕒 Trajet : ${fmt(cfg.duration*3600)}`;
+ $("elapsedLabel").textContent=`Écoulé : ${fmt(sec)}`;
+ $("remainingLabel").textContent=`Reste : ${fmt(Math.max(0,cfg.duration*3600-sec))}`;
+ $("barFill").style.width=(pct*100)+"%";
+ const p=pointAt(pct);$("car").style.left=p.x+"%";$("car").style.top=p.y+"%";
+ const next=cfg.events.filter((e,i)=>e.at*3600>sec && !fired.includes(i)).sort((a,b)=>a.at-b.at)[0];
+ if(next){$("nextEmoji").textContent=next.emoji||"⭐";$("nextTitle").textContent="Prochaine étape : "+next.name;$("nextTime").textContent="Dans "+fmt(next.at*3600-sec)}
+ else if(pct>=1){$("nextEmoji").textContent="🏁";$("nextTitle").textContent="Bravo, vous êtes arrivés !";$("nextTime").textContent="Quelle belle aventure !"}
+ else{$("nextEmoji").textContent="🚗";$("nextTitle").textContent="En route vers l'arrivée";$("nextTime").textContent="La prochaine surprise se prépare"}
+ $("pauseBtn").textContent=paused?"▶ Reprendre":"⏸ Pause";
+ $("startBtn").textContent=startedAt===null?"▶ Démarrer":(paused?"▶ Reprendre":"⏸ En pause");
+ if(pct>=1 && !paused){paused=true;elapsedBefore=cfg.duration*3600;startedAt=null;save();$("pauseBtn").textContent="▶ Reprendre"}
+}
+function checkEvents(){let sec=elapsed();cfg.events.forEach((ev,i)=>{if(sec>=ev.at*3600&&!fired.includes(i)){fired.push(i);save();showEvent(ev)}})}
+function showEvent(ev){$("noticeEmoji").textContent=ev.emoji||"⭐";$("noticeTitle").textContent=ev.name;$("noticeText").textContent="C'est le moment de profiter de cette étape !";$("eventNotice").style.display="flex"}
+function tick(){if(!paused){checkEvents();render();save()}}
+function togglePause(){if(!startedAt&&elapsedBefore===0){startedAt=Date.now();paused=false}else if(paused){startedAt=Date.now();paused=false}else{elapsedBefore=elapsed();startedAt=null;paused=true}save();render()}
+function reset(){paused=true;startedAt=null;elapsedBefore=0;fired=[];save();render()}
+function showSettings(){ $("tripName").value=cfg.trip;$("startName").value=cfg.start;$("endName").value=cfg.end;$("hours").value=cfg.duration;buildEventRows();$("settingsOverlay").style.display="flex"}
+function buildEventRows(){const wrap=$("events");wrap.innerHTML="";cfg.events.forEach((e,i)=>{let row=document.createElement("div");row.className="event-row";row.innerHTML=`<input aria-label="Nom de l'étape" value="${escapeHtml(e.name)}" data-name="${i}"><input aria-label="Heure" type="number" min="0.1" step="0.1" value="${e.at}" data-time="${i}"><button type="button" data-del="${i}" aria-label="Supprimer">✕</button>`;wrap.appendChild(row)});wrap.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{cfg.events.splice(+b.dataset.del,1);buildEventRows()})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("addEvent").onclick=()=>{cfg.events.push({name:"Nouvelle surprise",at:Math.min(cfg.duration-0.1, cfg.events.length+1),emoji:"⭐"});buildEventRows()};
+$("saveSettings").onclick=()=>{const nameInputs=[...$("events").querySelectorAll("[data-name]")],timeInputs=[...$("events").querySelectorAll("[data-time]")];cfg.trip=$("tripName").value.trim()||"Notre voyage 🚗";cfg.start=$("startName").value.trim()||"Départ";cfg.end=$("endName").value.trim()||"Arrivée";cfg.duration=Math.max(.1,Math.min(30,Number($("hours").value)||7));cfg.events=nameInputs.map((n,i)=>({name:n.value.trim()||"Surprise",at:Math.max(.05,Math.min(cfg.duration,Number(timeInputs[i].value)||1)),emoji:["🎁","🍪","⭐","🎉","🧸","🍦"][i%6]})).sort((a,b)=>a.at-b.at);reset();renderPins();save();$("settingsOverlay").style.display="none";render()};
+$("settingsBtn").onclick=showSettings;$("cancelSettings").onclick=()=>$("settingsOverlay").style.display="none";
+$("pauseBtn").onclick=togglePause;$("startBtn").onclick=togglePause;$("resetBtn").onclick=()=>{if(confirm("Recommencer le trajet depuis le départ ?"))reset()};
+$("closeNotice").onclick=()=>$("eventNotice").style.display="none";
+load().then(()=>{renderPins();render();tickHandle=setInterval(tick,1000)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();render()}});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
